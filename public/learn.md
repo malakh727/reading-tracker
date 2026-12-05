@@ -45,14 +45,14 @@ book-tracker/
 │   ├── readings/             # Route: list, add, and detail pages
 │   │   ├── page.tsx          #   /readings
 │   │   ├── new/page.tsx      #   /readings/new
-│   │   └── [id]/page.tsx     #   /readings/:id
+│   │   └── view/page.tsx     #   /readings/view?id=<id>
 │   ├── shelves/
 │   │   └── page.tsx          #   /shelves
 │   ├── layout.tsx            # Root HTML layout (Navbar + font)
 │   ├── page.tsx              # Home page  /
 │   └── globals.css           # Design tokens + Tailwind base
 ├── public/                   # Static assets
-├── next.config.ts            # Allows Open Library image URLs
+├── next.config.ts            # Static export + Open Library image URLs
 ├── tsconfig.json             # TypeScript config (@/* alias)
 ├── postcss.config.mjs        # Tailwind PostCSS plugin
 └── package.json              # Scripts and dependencies
@@ -158,7 +158,7 @@ searchOpenLibrary(query: string): Promise<OpenLibraryCandidate[]>
 - Returns `[]` on error (never throws)
 - No API key needed
 
-The `next.config.ts` whitelists `covers.openlibrary.org` so Next.js `<Image>` can display those covers.
+The `next.config.ts` whitelists `covers.openlibrary.org` for Next.js `<Image>`. Because the app is a static export, `images.unoptimized` is on, so covers load straight from Open Library.
 
 ---
 
@@ -219,6 +219,7 @@ User fills status, optional rating/notes, submits
 | `StarRating` | `_components/StarRating.tsx` | Interactive or read-only 5-star rating |
 | `BookSearchInput` | `_components/BookSearchInput.tsx` | Autocomplete that queries Open Library |
 | `AddReadingForm` | `_components/AddReadingForm.tsx` | Full form for adding a new reading |
+| `ReadingDetail` | `_components/ReadingDetail.tsx` | Detail + edit + delete; reads the id from `?id=` |
 
 ### `ClientOnly` — why it exists
 
@@ -240,7 +241,7 @@ Zustand reads from `localStorage`, which doesn't exist on the server. Without wr
 | `/` | `app/page.tsx` | Server | Hero + HomeDashboard |
 | `/readings` | `app/readings/page.tsx` | Client | Filterable list of all readings |
 | `/readings/new` | `app/readings/new/page.tsx` | Server | Renders AddReadingForm |
-| `/readings/[id]` | `app/readings/[id]/page.tsx` | Client | Detail + edit + delete |
+| `/readings/view?id=<id>` | `app/readings/view/page.tsx` | Server | Renders ReadingDetail inside `<Suspense>` |
 | `/shelves` | `app/shelves/page.tsx` | Client | Three shelves grouped by status |
 
 ---
@@ -296,7 +297,7 @@ All fields are optional — the user can fill in any combination.
 
 ### Where it appears
 
-**Detail page** (`/readings/[id]`):
+**Detail page** (`/readings/view?id=<id>`):
 - A "Progress" card is shown with number inputs for each field.
 - For **books only**: if `totalPages` is set, a percentage progress bar is shown above the inputs.
 - Inputs save on blur (same pattern as Notes), calling `updateProgress()` which merges the changed field into the existing progress object.
@@ -329,8 +330,8 @@ function updateProgress(field: keyof ReadingProgress, raw: string) {
 
 ```bash
 npm run dev     # Start dev server (hot reload)
-npm run build   # Production build
-npm run start   # Serve production build
+npm run build   # Static export to out/
+npx wrangler pages dev out   # Preview the build (`npm run start` does not work with a static export)
 npm run lint    # Run ESLint
 ```
 
@@ -360,7 +361,7 @@ npm run lint    # Run ESLint
 
 1. Add it to the `Reading` interface in `app/_lib/types.ts`
 2. Add it to `AddReadingForm.tsx` (form input)
-3. Display it in `readings/[id]/page.tsx` (detail page)
+3. Display it in `_components/ReadingDetail.tsx` (detail page)
 4. Optionally show it in `ReadingCard.tsx`
 5. If you want to filter by it, update `readings/page.tsx`
 6. Bump the localStorage key in `useReadingStore.ts` to `"reading-tracker-v2"`
