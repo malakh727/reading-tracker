@@ -17,14 +17,20 @@ export function BookSearchInput({ value, onChange, onSelect }: BookSearchInputPr
   const [open, setOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [prevValue, setPrevValue] = useState(value);
 
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+  // Clear results as soon as the query gets too short (adjust state during render)
+  if (value !== prevValue) {
+    setPrevValue(value);
     if (value.trim().length < 2) {
       setCandidates([]);
       setOpen(false);
-      return;
     }
+  }
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (value.trim().length < 2) return;
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       const results = await searchOpenLibrary(value);

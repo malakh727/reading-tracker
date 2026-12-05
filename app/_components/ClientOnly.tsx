@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const subscribe = () => () => {};
 
 export function ClientOnly({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // false during prerender and hydration, true once running in the browser
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   if (!mounted) return null;
   return <>{children}</>;
 }
