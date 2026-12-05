@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Reading, ReadingType } from "@/app/_lib/types";
 import { StatusBadge } from "./StatusBadge";
+import { readingHref } from "@/app/_lib/utils";
 
 const typeIcon: Record<ReadingType, string> = {
   book: "📘",
@@ -23,7 +24,7 @@ export function ReadingCard({ reading }: { reading: Reading }) {
 
   return (
     <Link
-      href={`/readings/${reading.id}`}
+      href={readingHref(reading.id)}
       className="flex gap-5 rounded-[32px] bg-surface-indigo p-6 hover:opacity-90 transition-opacity"
     >
       {/* Cover / icon */}

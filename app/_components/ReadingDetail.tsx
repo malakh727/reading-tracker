@@ -1,9 +1,8 @@
 "use client";
 
-import { use } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useReadingStore } from "@/app/_store/useReadingStore";
 import { StarRating } from "@/app/_components/StarRating";
 import { StatusBadge } from "@/app/_components/StatusBadge";
@@ -21,22 +20,36 @@ const STATUSES: { value: ReadingStatus; label: string }[] = [
   { value: "finished", label: "Finished" },
 ];
 
-export default function ReadingDetailPage(props: PageProps<"/readings/[id]">) {
-  const { id } = use(props.params);
+// Readings live in localStorage, so the id is read from the query string
+// (/readings/view?id=...) in the browser. Must render inside <Suspense>.
+export function ReadingDetail() {
+  const id = useSearchParams().get("id");
+  // key remounts the uncontrolled inputs when switching to another reading
+  return id ? <ReadingDetailContent key={id} id={id} /> : <ReadingNotFound />;
+}
+
+function ReadingNotFound() {
+  return (
+    <div className="text-center py-20">
+      <p className="text-2xl mb-2">🔍</p>
+      <p className="text-text-muted">Reading not found.</p>
+      <p className="text-text-muted text-sm mt-1">
+        It may have been deleted, or it was saved in a different browser.
+      </p>
+      <Link href="/readings" className="mt-4 inline-block text-purple text-sm hover:text-text-accent">
+        ← Back to all readings
+      </Link>
+    </div>
+  );
+}
+
+function ReadingDetailContent({ id }: { id: string }) {
   const router = useRouter();
   const { readings, updateReading, removeReading } = useReadingStore();
   const reading = readings.find((r) => r.id === id);
 
   if (!reading) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-2xl mb-2">🔍</p>
-        <p className="text-text-muted">Reading not found.</p>
-        <Link href="/readings" className="mt-4 inline-block text-purple text-sm hover:text-text-accent">
-          ← Back to all readings
-        </Link>
-      </div>
-    );
+    return <ReadingNotFound />;
   }
 
   const cover = reading.linkedBook?.coverUrl;
