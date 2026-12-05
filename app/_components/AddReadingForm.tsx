@@ -10,7 +10,7 @@ import type {
   ReadingStatus,
   OpenLibraryCandidate,
 } from "@/app/_lib/types";
-import { generateId, now } from "@/app/_lib/utils";
+import { generateId, now, readingHref } from "@/app/_lib/utils";
 
 const TYPES: { value: ReadingType; label: string; icon: string }[] = [
   { value: "book", label: "Book", icon: "📘" },
@@ -94,7 +94,7 @@ export function AddReadingForm() {
       updatedAt: ts,
     });
 
-    router.push(`/readings/${id}`);
+    router.push(readingHref(id));
   }
 
   return (
