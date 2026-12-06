@@ -22,7 +22,7 @@ Merge the `cloudflare-ready` branch into `main`. Production builds come from `ma
 
    | Setting | Value |
    |---|---|
-   | Project name | `reading-tracker` (the site URL becomes `reading-tracker.pages.dev`; if the name is taken, pick another) |
+   | Project name | `reading-tracker` (the live site is `https://reading-tracker-6gf.pages.dev`; see the note below the table) |
    | Production branch | `main` |
    | Framework preset | **Next.js (Static HTML Export)**. Do not pick plain "Next.js". |
    | Build command | `npm run build` |
@@ -31,8 +31,10 @@ Merge the `cloudflare-ready` branch into `main`. Production builds come from `ma
    | Environment variables (advanced) | `NODE_VERSION` = `24` |
 
    The preset may fill in `npx next build` as the build command. That works too, but `npm run build` matches local builds.
+
+   Cloudflare does not refuse a project name whose `pages.dev` address is already used by someone else: it quietly adds a few random characters (that is how this project got `reading-tracker-6gf.pages.dev`). After the first deploy, check the address on the project page.
 7. Click **Save and Deploy**. The first build takes about 1–2 minutes.
-8. When it finishes, Cloudflare shows the site URL (`https://<project-name>.pages.dev`).
+8. When it finishes, Cloudflare shows the site URL. For this project it is `https://reading-tracker-6gf.pages.dev`.
 
 After this, every push to `main` deploys to production. A push to any other branch gets its own preview URL.
 

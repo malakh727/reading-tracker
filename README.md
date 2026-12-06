@@ -2,7 +2,7 @@
 
 A modern reading tracker for books, articles, and more — built with Next.js.
 
-**Live demo:** coming soon — see [DEPLOY.md](DEPLOY.md)
+**Live demo:** https://reading-tracker-6gf.pages.dev
 
 <img width="1833" height="892" alt="image" src="https://github.com/user-attachments/assets/a38447ec-95a9-4de6-82ca-b73f8413bbbb" />
 
